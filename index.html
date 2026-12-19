@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SOBOLEVSKAYA | PREMIUM VIBE</title>
+  <meta name="description" content="Автономная HTML-версия Telegram Mini App бутика украшений La Sobo и премиальных часов @SobolevskayaLUXE." />
+  <meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0B0A09" media="(prefers-color-scheme: dark)" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+  <script>
+    (function(){try{
+      var tg=window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.colorScheme;
+      var pd=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if(tg?tg==='dark':pd)document.documentElement.classList.add('dark');
+    }catch(e){}})();
+  </script>
+  <style>
+    :root{
+      color-scheme:light dark;
+      --bg:#f7f5f0;--surface:#ffffff;--surface-alt:#efeae1;--header:rgba(247,245,240,.88);--nav:rgba(255,255,255,.92);
+      --text:#171512;--text-2:#5c5347;--muted:#847a6b;--border:rgba(23,21,18,.09);--border-a:rgba(166,132,78,.34);
+      --accent:#a6844e;--accent-soft:rgba(166,132,78,.12);--shadow:0 10px 30px -18px rgba(23,21,18,.18);
+      --safe-t:max(env(safe-area-inset-top,0px),0px);--safe-b:max(env(safe-area-inset-bottom,0px),0px);
+    }
+    .dark{
+      --bg:#0b0a09;--surface:#141210;--surface-alt:#1d1915;--header:rgba(11,10,9,.88);--nav:rgba(18,16,14,.92);
+      --text:#f4f0e8;--text-2:#c9bfa9;--muted:#938876;--border:rgba(244,240,232,.1);--border-a:rgba(212,175,106,.34);
+      --accent:#d4af6a;--accent-soft:rgba(212,175,106,.15);--shadow:0 14px 36px -20px rgba(0,0,0,.68);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    html,body{background:var(--bg);color:var(--text);font-family:'Manrope',-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;min-height:100dvh}
+    .font-serif{font-family:'Cormorant Garamond',Georgia,serif}
+    .tabnum{font-variant-numeric:tabular-nums}
+    button,input,a{font:inherit;color:inherit}
+    button{cursor:pointer;background:none;border:0}
+    img{display:block}
+    .no-sb{scrollbar-width:none;-ms-overflow-style:none}
+    .no-sb::-webkit-scrollbar{display:none}
+    .ambient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+    .orb{position:absolute;border-radius:999px;filter:blur(52px);will-change:transform,opacity}
+    .orb1{top:-110px;left:-90px;width:440px;height:440px;background:radial-gradient(circle,rgba(212,175,106,.22),transparent 72%);animation:driftA 18s ease-in-out infinite}
+    .orb2{top:38%;right:-110px;width:400px;height:400px;background:radial-gradient(circle,rgba(166,132,78,.17),transparent 74%);animation:driftB 22s ease-in-out infinite}
+    .pinstripe{position:absolute;inset:0;opacity:.05;background-image:linear-gradient(to right,var(--accent) 1px,transparent 1px);background-size:88px 100%}
+    @keyframes driftA{0%,100%{transform:translate3d(0,0,0) scale(1);opacity:.55}50%{transform:translate3d(6%,8%,0) scale(1.08);opacity:.85}}
+    @keyframes driftB{0%,100%{transform:translate3d(0,0,0) scale(1.05);opacity:.45}50%{transform:translate3d(-7%,-6%,0) scale(.96);opacity:.72}}
+    @keyframes slideUp{from{opacity:0;transform:translate3d(0,30px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+    @keyframes storyBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    @keyframes sheen{0%{transform:translate3d(-120%,0,0) skewX(-18deg)}100%{transform:translate3d(240%,0,0) skewX(-18deg)}}
+    .sheen{position:relative;overflow:hidden}
+    .sheen::after{content:'';position:absolute;inset:0;width:42%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);transform:translate3d(-120%,0,0) skewX(-18deg);animation:sheen 6s ease-in-out infinite;pointer-events:none}
+    .dark .sheen::after{background:linear-gradient(90deg,transparent,rgba(237,208,149,.15),transparent)}
+    .wrap{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column}
+    .container{width:100%;max-width:1120px;margin:0 auto;padding:0 16px}
+    @media(min-width:640px){.container{padding:0 24px}}
+    header{position:sticky;top:0;z-index:30;padding-top:var(--safe-t);background:var(--header);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+    .hdr-in{height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .av{width:36px;height:36px;border-radius:999px;overflow:hidden;border:1px solid var(--border-a);flex-shrink:0;background:var(--surface-alt)}
+    .av img{width:100%;height:100%;object-fit:cover;object-position:top}
+    .brand-t{font-size:22px;font-weight:600;letter-spacing:.05em}
+    .ico-btn{position:relative;width:42px;height:42px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;transition:background .15s,transform .15s}
+    .ico-btn:hover{background:var(--accent-soft)}
+    .ico-btn:active{transform:scale(.93)}
+    .badge{position:absolute;top:5px;right:5px;min-width:16px;height:16px;border-radius:999px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
+    .dark .badge{color:#0b0a09}
+    main{flex:1;padding-bottom:92px}
+    .stories{display:flex;gap:13px;overflow-x:auto;padding:16px 0 8px}
+    .story-btn{width:72px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+    .story-ring{width:66px;height:66px;border-radius:999px;padding:2px;background:linear-gradient(45deg,#8a6935,#d4af6a,#f1dcb0)}
+    .story-ring.seen{background:var(--border);opacity:.78}
+    .story-inner{width:100%;height:100%;border-radius:999px;overflow:hidden;border:2px solid var(--bg);background:var(--surface-alt)}
+    .story-inner img{width:100%;height:100%;object-fit:cover}
+    .story-lbl{width:100%;font-size:11px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .hero{margin:8px 0 24px;border-radius:26px;overflow:hidden;border:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow);display:grid;grid-template-columns:1fr}
+    @media(min-width:960px){.hero{grid-template-columns:1fr 1fr}}
+    .hero-img-box{position:relative;aspect-ratio:4/5;max-height:450px;overflow:hidden;background:var(--surface-alt)}
+    @media(min-width:960px){.hero-img-box{aspect-ratio:auto;max-height:500px;height:100%}}
+    .hero-img-box img{width:100%;height:100%;object-fit:cover}
+    .hero-scrim{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.2) 55%,transparent)}
+    .hero-m{position:absolute;left:0;right:0;bottom:0;padding:20px;color:#fff}
+    @media(min-width:960px){.hero-m{display:none}}
+    .hero-d{display:none;flex-direction:column;justify-content:space-between;padding:40px}
+    @media(min-width:960px){.hero-d{display:flex}}
+    .kicker{font-size:12px;letter-spacing:.08em;color:#f1d8a1;font-weight:500}
+    .hero-h{font-size:34px;line-height:1.06;font-weight:600;margin-top:8px}
+    .hero-d .hero-h{font-size:48px;color:var(--text)}
+    .hero-p{font-size:13px;line-height:1.5;margin-top:8px;opacity:.9;max-width:36ch}
+    .hero-d .hero-p{font-size:15px;color:var(--text-2);opacity:1;max-width:44ch}
+    .btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+    .btn-pri{height:44px;padding:0 22px;border-radius:999px;background:#f4f0e8;color:#171512;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+    .btn-dark{height:44px;padding:0 22px;border-radius:999px;background:var(--text);color:var(--bg);font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+    .btn-out{height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--border-a);background:var(--accent-soft);color:var(--text);font-size:13px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+    .btn-ghost{height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.38);background:rgba(0,0,0,.32);color:#fff;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;backdrop-filter:blur(6px)}
+    .sec-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+    .sec-t{font-size:32px;line-height:1.1;font-weight:600}
+    .sec-sub{font-size:12px;color:var(--muted);margin-top:3px}
+    .pills{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+    .pill{height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text-2);font-size:13px;font-weight:500;white-space:nowrap;flex-shrink:0}
+    .pill.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    @media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}}
+    @media(min-width:1024px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;cursor:pointer;transition:transform .2s}
+    .card:hover{transform:translateY(-2px)}
+    .card-img{position:relative;aspect-ratio:4/5;background:var(--surface-alt);overflow:hidden}
+    .card-img img{width:100%;height:100%;object-fit:cover;transition:transform .45s}
+    .card:hover .card-img img{transform:scale(1.04)}
+    .fav-btn{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:999px;background:rgba(255,255,255,.82);color:#171512;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+    .dark .fav-btn{background:rgba(0,0,0,.5);color:#f4f0e8}
+    .fav-btn.on{background:rgba(23,21,18,.84);color:#f1d8a1}
+    .ph-cnt{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.5);color:#fff;font-size:10px;padding:2px 7px;border-radius:999px;backdrop-filter:blur(4px)}
+    .card-body{padding:12px;display:flex;flex-direction:column;justify-content:space-between;flex:1}
+    .meta{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .c-title{font-size:18px;line-height:1.18;font-weight:600;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .c-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:12px}
+    .price{font-size:15px;font-weight:600}
+    .old-p{font-size:11px;color:var(--muted);text-decoration:line-through}
+    .add-btn{width:38px;height:38px;border-radius:999px;border:1px solid var(--border-a);background:var(--accent-soft);color:var(--text);font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+    .news-banner{margin:34px 0 12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:18px;box-shadow:var(--shadow)}
+    .news-strip{display:flex;gap:12px;overflow-x:auto;margin-top:14px;padding-bottom:4px}
+    .news-mini{width:220px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:8px;border-radius:16px;border:1px solid var(--border);background:var(--bg)}
+    .news-mini img{width:54px;height:54px;border-radius:12px;object-fit:cover;flex-shrink:0}
+    .spot-grid{display:grid;grid-template-columns:1fr;gap:18px;margin:28px 0}
+    @media(min-width:960px){.spot-grid{grid-template-columns:1fr 1fr}}
+    .spot{border-radius:24px;overflow:hidden;border:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column}
+    .spot-img{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--surface-alt)}
+    .spot-img img{width:100%;height:100%;object-fit:cover}
+    .spot-cap{position:absolute;left:0;right:0;bottom:0;padding:18px;color:#fff;background:linear-gradient(to top,rgba(0,0,0,.82),transparent)}
+    .spot-body{padding:18px;display:flex;flex-direction:column;gap:12px;flex:1;justify-content:space-between;font-size:13px;color:var(--text-2);line-height:1.5}
+    footer{border-top:1px solid var(--border);padding:24px 0 12px;text-align:center;font-size:12px;color:var(--muted)}
+    nav.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;padding-bottom:var(--safe-b);background:var(--nav);backdrop-filter:blur(12px);border-top:1px solid var(--border)}
+    .bnav-in{max-width:560px;margin:0 auto;height:58px;display:grid;grid-template-columns:repeat(5,1fr)}
+    .ntab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:500;color:var(--muted)}
+    .ntab.active{color:var(--accent)}
+    .ntab.active::before{content:'';position:absolute;top:0;width:28px;height:2px;border-radius:999px;background:var(--accent)}
+    .nbadge{position:absolute;top:6px;left:55%;min-width:15px;height:15px;border-radius:999px;background:var(--accent);color:#fff;font-size:9px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
+    .dark .nbadge{color:#0b0a09}
+    .backdrop{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.64);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center}
+    @media(min-width:960px){.backdrop{align-items:center;padding:24px}}
+    .sheet{width:100%;max-width:960px;max-height:92dvh;background:var(--bg);border-radius:26px 26px 0 0;overflow:hidden;display:flex;flex-direction:column;animation:slideUp .32s cubic-bezier(.16,1,.3,1)}
+    @media(min-width:960px){.sheet{border-radius:26px;max-height:88dvh}}
+    .sheet.narrow{max-width:600px}
+    .sheet-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border)}
+    .sheet-body{flex:1;overflow-y:auto;padding:18px}
+    .pdp-grid{display:grid;grid-template-columns:1fr;gap:18px}
+    @media(min-width:900px){.pdp-grid{grid-template-columns:1fr 1fr;gap:28px}}
+    .gal-main{position:relative;aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:var(--surface-alt)}
+    .gal-main img{width:100%;height:100%;object-fit:cover}
+    .gal-nav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font-size:20px;display:inline-flex;align-items:center;justify-content:center}
+    .gal-l{left:10px}.gal-r{right:10px}
+    .thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px}
+    .thumb{width:52px;height:62px;border-radius:10px;overflow:hidden;flex-shrink:0;border:2px solid transparent;opacity:.65}
+    .thumb.active{border-color:var(--accent);opacity:1}
+    .thumb img{width:100%;height:100%;object-fit:cover}
+    .spec-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+    .input{width:100%;height:44px;border-radius:12px;border:1px solid var(--border);background:var(--surface);padding:0 14px;font-size:14px;outline:none}
+    .input:focus{border-color:var(--accent)}
+    .toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:60;background:var(--text);color:var(--bg);border:1px solid var(--border-a);padding:10px 20px;border-radius:999px;font-size:13px;font-weight:500;box-shadow:0 10px 28px rgba(0,0,0,.3);animation:slideUp .25s ease}
+    .story-fs{position:fixed;inset:0;z-index:70;background:#090807;display:flex;align-items:center;justify-content:center}
+    .story-card{position:relative;width:100%;max-width:440px;height:100%;overflow:hidden;background:#0e0d0c}
+    .story-card img{width:100%;height:100%;object-fit:cover}
+    .story-bars{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:5px;z-index:5}
+    .story-b{flex:1;height:2px;background:rgba(255,255,255,.32);border-radius:99px;overflow:hidden}
+    .story-b i{display:block;height:100%;background:#e8cc8f;transform-origin:left}
+    .story-b.run i{animation:storyBar 5s linear forwards}
+    .story-b.done i{transform:scaleX(1)}
+    .story-b.todo i{transform:scaleX(0)}
+    @media(prefers-reduced-motion:reduce){.orb,.sheen::after{animation:none!important}}
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="pinstripe"></div>
+  </div>
+  <div class="wrap" id="app"></div>
+
+  <script>
+  const DATA = {"channel":{"username":"SobolevskayaLUXE","title":"SOBOLEVSKAYA | PREMIUM VIBE","subscribers":"7.42K","description":"САДОВОД 12 линия 85/87 ВСЁ О ТРЕНДОВЫХ НОВИНКАХ В МИРЕ МОДНЫХ УКРАШЕНИЙ! Избранное для тех, кто выбирает стиль @SOBOLEVSKAYALUX • Видео вживую • Индивидуальный подбор • Без аллергии и облезания • Коллекции премиум-класса ma Сайт","avatar":"/assets/aistudio/photo_2025-11-27_13-41-34_36e01010.jpg","channelUrl":"https://t.me/SobolevskayaLUXE","address":"Москва, ТЦ «Садовод», Fashion Street, 12 линия, павильон 85–87","primaryOrderHandle":"ELLALUNAsad","inquiryHandle":"SOBOLEVSKAYALUX","watchesHandle":"apexequbrand","instagramUrl":"https://www.instagram.com/nsobolevskayalab"},"assets":{"avatar":"assets/avatar.jpg","heroLight":"assets/hero_light.jpg","heroDark":"assets/hero_dark.jpg","horology":"assets/horology.jpg","showroom":"assets/showroom.jpg"},"products":[{"id":"tg-64139","postId":64139,"title":"Чёрный жемчуг","subtitle":"это язык минимализма и тихой силы","brand":"La Sobo","description":"Чёрный жемчуг — это язык минимализма и тихой силы\nГлубокий глянец, ровный силуэт и строгая элегантность — украшение для тех, кто предпочитает говорить о себе без лишних слов.\nБижутерный сплав с покрытием родия","price":7800,"oldPrice":null,"sku":"ЭЛЛ 004","material":"Бижутерный сплав с покрытием родия","category":"sets","tone":"obsidian","measurements":[{"label":"Колье","value":"39 см"},{"label":"Браслет","value":"18 см"},{"label":"Серьги","value":"3 см"}],"photos":["photos/catalog/01_64139_ЭЛЛ_004/01.jpg","photos/catalog/01_64139_ЭЛЛ_004/02.jpg","photos/catalog/01_64139_ЭЛЛ_004/03.jpg","photos/catalog/01_64139_ЭЛЛ_004/04.jpg","photos/catalog/01_64139_ЭЛЛ_004/05.jpg","photos/catalog/01_64139_ЭЛЛ_004/06.jpg","photos/catalog/01_64139_ЭЛЛ_004/07.jpg"],"postUrl":"https://t.me/SobolevskayaLUXE/64139","orderHandle":"ELLALUNAsad"},{"id":"tg-64131","postId":64131,"title":"Красный жемчуг","subtitle":"смелость, страсть и яркий характер в каждой бусине","brand":"La Sobo","description":"Красный жемчуг — смелость, страсть и яркий характер в каждой бусине\nКомплект, который не остаётся незамеченным: глубокий рубиновый оттенок и глянцевый блеск создают образ уверенной женщины.\nБижутерный сплав с покрытием родия","price":7800,"oldPrice":null,"sku":"ЭЛЛ 004","material":"Бижутерный сплав с покрытием родия","category":"sets","tone":"ruby","measurements":[{"label":"Колье","value":"39 см"},{"label":"Браслет","value":"18 см"},{"label":"Серьги","value":"3 см"}],"photos":["photos/catalog/02_64131_ЭЛЛ_004/01.jpg","photos/catalog/02_64131_ЭЛЛ_004/02.jpg","photos/catalog/02_64131_ЭЛЛ_004/03.jpg","photos/catalog/02_64131_ЭЛЛ_004/04.jpg","photos/catalog/02_64131_ЭЛЛ_004/05.jpg","photos/catalog/02_64131_ЭЛЛ_004/06.jpg","photos/catalog/02_64131_ЭЛЛ_004/07.jpg"],"postUrl":"https://t.me/SobolevskayaLUXE/64131","orderHandle":"ELLALUNAsad"},{"id":"tg-64123","postId":64123,"title":"Белый жемчуг","subtitle":"это не просто украшение, а тихая роскошь, которая говорит за вас","brand":"La Sobo","description":"Белый жемчуг — это не просто украшение, а тихая роскошь, которая говорит за вас\nСветлый перламутровый блеск и мягкая форма бусин создают образ, который хочется носить каждый день — и в будни, и в праздники.\nБижутерный сплав с покрытием родия","price":7800,"oldPrice":null,"sku":"ЭЛЛ 004","material":"Бижутерный сплав с покрытием родия","category":"sets","tone":"white","measurements":[{"label":"Колье","value":"39 см"},{"label":"Браслет","value":"18 см"},{"label":"Серьги","value":"3 см"}],"photos":["photos/catalog/03_64123_ЭЛЛ_004/01.jpg","photos/catalog/03_64123_ЭЛЛ_004/02.jpg","photos/catalog/03_64123_ЭЛЛ_004/03.jpg","photos/catalog/03_64123_ЭЛЛ_004/04.jpg","photos/catalog/03_64123_ЭЛЛ_004/05.jpg","photos/catalog/03_64123_ЭЛЛ_004/06.jpg","photos/catalog/03_64123_ЭЛЛ_004/07.jpg"],"postUrl":"https://t.me/SobolevskayaLUXE/64123","orderHandle":"ELLALUNAsad"},{"id":"tg-64115","postId":64115,"title":"Нежный жемчуг в пудрово-лиловых и шампань-оттенках","subtitle":"— украшение с характером и лёгким романтичным настроением","brand":"La Sobo","description":"Нежный жемчуг в пудрово-лиловых и шампань-оттенках — украшение с характером и лёгким романтичным настроением\nКомплект, который собирает образ без лишних слов: мягкое сияние, тёплые переливы и ощущение праздника в каждой бусине.\nБижутерный сплав с покрытием родия","price":7800,"oldPrice":null,"sku":"ЭЛЛ 004","material":"Бижутерный сплав с покрытием родия","category":"sets","tone":"pastel","measurements":[{"label":"Колье","value":"39 см"},{"label":"Браслет","value":"18 см"},{"label":"Серьги","value":"3 см"}],"photos":["photos/catalog/04_64115_ЭЛЛ_004/01.jpg","photos/catalog/04_64115_ЭЛЛ_004/02.jpg","photos/catalog/04_64115_ЭЛЛ_004/03.jpg","photos/catalog/04_64115_ЭЛЛ_004/04.jpg","photos/catalog/04_64115_ЭЛЛ_004/05.jpg","photos/catalog/04_64115_ЭЛЛ_004/06.jpg","photos/catalog/04_64115_ЭЛЛ_004/07.jpg"],"postUrl":"https://t.me/SobolevskayaLUXE/64115","orderHandle":"ELLALUNAsad"},{"id":"tg-64107","postId":64107,"title":"Белый жемчуг","subtitle":"это та классика, которая всегда на своём месте","brand":"La Sobo","description":"Белый жемчуг — это та классика, которая всегда на своём месте\nУкрашение, которое не нужно подбирать под повод: оно само задаёт настроение.\nБижутерный сплав с покрытием родия","price":8500,"oldPrice":null,"sku":"ЭЛЛ 001","material":"Бижутерный сплав с покрытием родия","category":"sets","tone":"white","measurements":[{"label":"Колье","value":"45 см"},{"label":"Браслет","value":"19 см"},{"label":"Серьги","value":"5"}],"photos":["photos/catalog/05_64107_ЭЛЛ_001/01.jpg","photos/catalog/05_64107_ЭЛЛ_001/02.jpg","photos/catalog/05_64107_ЭЛЛ_001/03.jpg","photos/catalog/05_64107_ЭЛЛ_001/04.jpg","photos/catalog/05_64107_ЭЛЛ_001/05.jpg","photos/catalog/05_64107_ЭЛЛ_001/06.jpg","photos/catalog/05_64107_ЭЛЛ_001/07.jpg"],"postUrl":"https://t.me/SobolevskayaLUXE/64107","orderHandle":"ELLALUNAsad"},{"id":"tg-64099","postId":64099,"title":"Серебристо-графитовый жемчуг","subtitle":"элегантность и современный шик в каждой детали","brand":"La Sobo","description":"Серебристо-графитовый жемчуг — элегантность и современный шик в каждой детали\nКомплект, который станет изысканным акцентом вашего образа — от делового стиля до вечернего выхода\nБижутерный сплав с покрытием родия","price":8500,"oldPrice":null,"sku":"ЭЛЛ 001","material":"Бижутерный сплав с покрытием родия","category":"sets","tone":"obsidian","measurements":[{"label":"Колье","value":"45 см"},{"label":"Браслет","value":"19 см"},{"label":"Серьги","value":"5"}],"photos":["photos/catalog/06_64099_ЭЛЛ_001/01.jpg","photos/catalog/06_64099_ЭЛЛ_001/02.jpg","photos/catalog/06_64099_ЭЛЛ_001/03.jpg","photos/catalog/06_64099_ЭЛЛ_001/04.jpg","photos/catalog/06_64099_ЭЛЛ_001/05.jpg","photos/catalog/06_64099_ЭЛЛ_001/06.jpg","photos/catalog/06_64099_ЭЛЛ_001/07.jpg"],"postUrl":"https://t.me/SobolevskayaLUXE/64099","orderHandle":"ELLALUNAsad"},{"id":"tg-64086","postId":64086,"title":"Жемчуг в пастельной гамме","subtitle":"нежная роскошь в каждой детали","brand":"La Sobo","description":"Жемчуг в пастельной гамме — нежная роскошь в каждой детали\nКомплект, который добавит вашему образу лёгкости и утончённого шарма — от повседневного стиля до особого случая\nНе забудьте про подарок для себя любимой!\nБижутерный сплав с покрытием родия","price":8500,"oldPrice":null,"sku":"ЭЛЛ 001","material":"Бижутерный сплав с покрытием родия","category":"sets","tone":"pastel","measurements":[{"label":"Колье","value":"45 см"},{"label":"Браслет","value":"19 см"},{"label":"Серьги","value":"5"}],"photos":["photos/catalog/07_64086_ЭЛЛ_001/01.jpg","photos/catalog/07_64086_ЭЛЛ_001/02.jpg","photos/catalog/07_64086_ЭЛЛ_001/03.jpg","photos/catalog/07_64086_ЭЛЛ_001/04.jpg","photos/catalog/07_64086_ЭЛЛ_001/05.jpg","photos/catalog/07_64086_ЭЛЛ_001/06.jpg","photos/catalog/07_64086_ЭЛЛ_001/07.jpg"],"postUrl":"https://t.me/SobolevskayaLUXE/64086","orderHandle":"ELLALUNAsad"},{"id":"tg-64078","postId":64078,"title":"Рубиновый жемчуг","subtitle":"страсть и благородство в каждой детали","brand":"La Sobo","description":"Рубиновый жемчуг — страсть и благородство в каждой детали\nКомплект, который станет ярким акцентом вашего образа — от повседневного шика до вечернего выхода\nБижутерный сплав с покрытием родия","price":8500,"oldPrice":null,"sku":"ЭЛЛ 001","material":"Бижутерный сплав с покрытием родия","category":"sets","tone":"obsidian","measurements":[{"label":"Колье","value":"45 см"},{"label":"Браслет","value":"19 см"},{"label":"Серьги","value":"5"}],"photos":["photos/catalog/08_64078_ЭЛЛ_001/01.jpg","photos/catalog/08_64078_ЭЛЛ_001/02.jpg","photos/catalog/08_64078_ЭЛЛ_001/03.jpg","photos/catalog/08_64078_ЭЛЛ_001/04.jpg","photos/catalog/08_64078_ЭЛЛ_001/05.jpg","photos/catalog/08_64078_ЭЛЛ_001/06.jpg","photos/catalog/08_64078_ЭЛЛ_001/07.jpg"],"postUrl":"https://t.me/SobolevskayaLUXE/64078","orderHandle":"ELLALUNAsad"},{"id":"tg-64070","postId":64070,"title":"Графитовый жемчуг","subtitle":"благородная классика в новом прочтении","brand":"La Sobo","description":"Графитовый жемчуг — благородная классика в новом прочтении\nКомплект, который хочется носить каждый день и надевать на особые случаи\nРазмер колье : 45 см\nРазмер браслет : 19 см\nРазмер серьги : 5,5 см\nНе забудьте про подарок для себя любимой!","price":8500,"oldPrice":null,"sku":"ЭЛЛ 001","material":"Бижутерный сплав с покрытием родия","category":"sets","tone":"obsidian","measurements":[{"label":"Колье","value":"45 см"},{"label":"Браслет","value":"19 см"},{"label":"Серьги","value":"5"}],"photos":["photos/catalog/09_64070_ЭЛЛ_001/01.jpg","photos/catalog/09_64070_ЭЛЛ_001/02.jpg","photos/catalog/09_64070_ЭЛЛ_001/03.jpg","photos/catalog/09_64070_ЭЛЛ_001/04.jpg","photos/catalog/09_64070_ЭЛЛ_001/05.jpg","photos/catalog/09_64070_ЭЛЛ_001/06.jpg","photos/catalog/09_64070_ЭЛЛ_001/07.jpg"],"postUrl":"https://t.me/SobolevskayaLUXE/64070","orderHandle":"ELLALUNAsad"},{"id":"tg-64007","postId":64007,"title":"CARTIER PANTHÈRE В ПОЛНОЙ ОБСЫПКЕ ЛАБОРАТОРНЫМИ","subtitle":"БРИЛЛИАНТАМИ","brand":"Cartier","description":"ЭКСКЛЮЗИВ! КОЛИЧЕСТВО ОГРАНИЧЕНО!\nCARTIER PANTHÈRE В ПОЛНОЙ ОБСЫПКЕ ЛАБОРАТОРНЫМИ БРИЛЛИАНТАМИ\nШикарный подарок на Новый год, который невозможно забыть. Эти часы — воплощение роскоши, грации и безупречного вкуса.\nКЛЮЧЕВЫЕ ОСОБЕННОСТИ\nИнкрустация: корпус и браслет полностью усыпаны лабораторными бриллиантами высшей огранки — ослепительный блеск при любом освещении\nРазмеры на выбор:","price":265000,"oldPrice":null,"sku":null,"material":null,"category":"watches","tone":"mixed","measurements":[{"label":"Механизм","value":"швейцарский кварцевый (высокая точность, надёжность)"}],"photos":["photos/catalog/10_64007_CARTIER_PANTH_RE_В_ПОЛНОЙ_ОБ/01.jpg"],"postUrl":"https://t.me/SobolevskayaLUXE/64007","orderHandle":"apexequbrand"}],"news":[{"id":"news-64069","postId":64069,"kind":"announcement","title":"Встречайте: La Sobo — новое имя в мире элитной бижутерии","body":"Встречайте: La Sobo — новое имя в мире элитной бижутерии Мы рады представить вам бренд, где каждая деталь — это искусство. La Sobo — это не просто украшения, это способ подчеркнуть вашу индивидуальность и безупречный вкус Что такое La Sobo? Это сочетание изысканного дизайна, безупречного качества и доступной роскоши. Мы создаём украшения, которые хочется носить каждый день и надевать в самые особенные моменты","photos":["photos/news/01_64069/01.jpg"],"date":"2026-12-18T09:07:06+00:00","views":"352","postUrl":"https://t.me/SobolevskayaLUXE/64069","priceHighlight":null,"oldPriceHighlight":null},{"id":"news-64067","postId":64067,"kind":"lookbook","title":"Видеообзор из канала","body":"Свежие кадры из Telegram-канала @SobolevskayaLUXE. Откройте оригинал поста, чтобы увидеть все детали.","photos":["photos/news/02_64067/01.jpg"],"date":"2026-12-17T19:17:36+00:00","views":"480","postUrl":"https://t.me/SobolevskayaLUXE/64067","priceHighlight":null,"oldPriceHighlight":null},{"id":"news-64066","postId":64066,"kind":"lookbook","title":"Видеообзор из канала","body":"Свежие кадры из Telegram-канала @SobolevskayaLUXE. Откройте оригинал поста, чтобы увидеть все детали.","photos":["photos/news/03_64066/01.jpg"],"date":"2026-12-16T18:51:54+00:00","views":"632","postUrl":"https://t.me/SobolevskayaLUXE/64066","priceHighlight":null,"oldPriceHighlight":null},{"id":"news-64065","postId":64065,"kind":"promo","title":"УНИКАЛЬНОЕ ПРЕДЛОЖЕНИЕ!","body":"УНИКАЛЬНОЕ ПРЕДЛОЖЕНИЕ! ДО 17.12.2026 Rolex Daytona Cosmograph в качестве Самая высокая копия! Цена: 135,000₽ 100,000₽!!! КОРПУС: часовая полированная и сатинированная сталь 904L с высокими антикоррозийными свойствами; муассаниты Стрелки с нанесением Super Luminova - светонакопительный состав Мех: ЕТА4130. Автоподзавод. Диаметр корпуса: 40 мм; Функции: часы, минуты, секунды, хронограф; Стекло: сапфировое, устойчивое к появлению царапин. Ремешок: кожа; Застёжка: фирменная раскладная клипса; на застежке пленки. Коробка, пакет, сертификат; Лазерная гравировка короны в нижней части стекла, которую можно рассмотреть т","photos":["photos/news/04_64065/01.jpg"],"date":"2026-12-16T14:27:15+00:00","views":"655","postUrl":"https://t.me/SobolevskayaLUXE/64065","priceHighlight":"100 000 ₽","oldPriceHighlight":"135 000 ₽"},{"id":"news-64062","postId":64062,"kind":"lookbook","title":"Фотоподборка из канала","body":"Свежие кадры из Telegram-канала @SobolevskayaLUXE. Откройте оригинал поста, чтобы увидеть все детали.","photos":["photos/news/05_64062/01.jpg"],"date":"2026-12-16T14:26:58+00:00","views":"576","postUrl":"https://t.me/SobolevskayaLUXE/64062","priceHighlight":null,"oldPriceHighlight":null},{"id":"news-64037","postId":64037,"kind":"lookbook","title":"Фотоподборка из канала","body":"Свежие кадры из Telegram-канала @SobolevskayaLUXE. Откройте оригинал поста, чтобы увидеть все детали.","photos":["photos/news/06_64037/01.jpg"],"date":"2026-12-16T11:13:40+00:00","views":"461","postUrl":"https://t.me/SobolevskayaLUXE/64037","priceHighlight":null,"oldPriceHighlight":null},{"id":"news-64031","postId":64031,"kind":"lookbook","title":"Sobolevskaya Collection","body":"","photos":["photos/news/07_64031/01.jpg"],"date":"2026-12-16T11:12:58+00:00","views":"474","postUrl":"https://t.me/SobolevskayaLUXE/64031","priceHighlight":null,"oldPriceHighlight":null},{"id":"news-64022","postId":64022,"kind":"lookbook","title":"Sobolevskaya Collection","body":"","photos":["photos/news/08_64022/01.jpg"],"date":"2026-12-16T11:12:02+00:00","views":"435","postUrl":"https://t.me/SobolevskayaLUXE/64022","priceHighlight":null,"oldPriceHighlight":null},{"id":"news-64016","postId":64016,"kind":"lookbook","title":"Sobolevskaya Collection","body":"","photos":["photos/news/09_64016/01.jpg"],"date":"2026-12-16T11:11:03+00:00","views":"434","postUrl":"https://t.me/SobolevskayaLUXE/64016","priceHighlight":null,"oldPriceHighlight":null},{"id":"news-64010","postId":64010,"kind":"lookbook","title":"Sobolevskaya Collection","body":"","photos":["photos/news/10_64010/01.jpg"],"date":"2026-12-16T11:10:30+00:00","views":"420","postUrl":"https://t.me/SobolevskayaLUXE/64010","priceHighlight":null,"oldPriceHighlight":null}],"stories":[{"id":"story-64139","productId":"tg-64139","title":"Чёрный жемчуг","cover":"photos/catalog/01_64139_ЭЛЛ_004/01.jpg","photos":["photos/catalog/01_64139_ЭЛЛ_004/01.jpg","photos/catalog/01_64139_ЭЛЛ_004/02.jpg","photos/catalog/01_64139_ЭЛЛ_004/03.jpg","photos/catalog/01_64139_ЭЛЛ_004/04.jpg","photos/catalog/01_64139_ЭЛЛ_004/05.jpg"],"priceLabel":"7 800 ₽"},{"id":"story-64131","productId":"tg-64131","title":"Красный жемчуг","cover":"photos/catalog/02_64131_ЭЛЛ_004/01.jpg","photos":["photos/catalog/02_64131_ЭЛЛ_004/01.jpg","photos/catalog/02_64131_ЭЛЛ_004/02.jpg","photos/catalog/02_64131_ЭЛЛ_004/03.jpg","photos/catalog/02_64131_ЭЛЛ_004/04.jpg","photos/catalog/02_64131_ЭЛЛ_004/05.jpg"],"priceLabel":"7 800 ₽"},{"id":"story-64123","productId":"tg-64123","title":"Белый жемчуг","cover":"photos/catalog/03_64123_ЭЛЛ_004/01.jpg","photos":["photos/catalog/03_64123_ЭЛЛ_004/01.jpg","photos/catalog/03_64123_ЭЛЛ_004/02.jpg","photos/catalog/03_64123_ЭЛЛ_004/03.jpg","photos/catalog/03_64123_ЭЛЛ_004/04.jpg","photos/catalog/03_64123_ЭЛЛ_004/05.jpg"],"priceLabel":"7 800 ₽"},{"id":"story-64115","productId":"tg-64115","title":"Нежный жемчуг в пудрово-лиловых и шампань-оттенках","cover":"photos/catalog/04_64115_ЭЛЛ_004/01.jpg","photos":["photos/catalog/04_64115_ЭЛЛ_004/01.jpg","photos/catalog/04_64115_ЭЛЛ_004/02.jpg","photos/catalog/04_64115_ЭЛЛ_004/03.jpg","photos/catalog/04_64115_ЭЛЛ_004/04.jpg","photos/catalog/04_64115_ЭЛЛ_004/05.jpg"],"priceLabel":"7 800 ₽"},{"id":"story-64107","productId":"tg-64107","title":"Белый жемчуг","cover":"photos/catalog/05_64107_ЭЛЛ_001/01.jpg","photos":["photos/catalog/05_64107_ЭЛЛ_001/01.jpg","photos/catalog/05_64107_ЭЛЛ_001/02.jpg","photos/catalog/05_64107_ЭЛЛ_001/03.jpg","photos/catalog/05_64107_ЭЛЛ_001/04.jpg","photos/catalog/05_64107_ЭЛЛ_001/05.jpg"],"priceLabel":"8 500 ₽"},{"id":"story-64099","productId":"tg-64099","title":"Серебристо-графитовый жемчуг","cover":"photos/catalog/06_64099_ЭЛЛ_001/01.jpg","photos":["photos/catalog/06_64099_ЭЛЛ_001/01.jpg","photos/catalog/06_64099_ЭЛЛ_001/02.jpg","photos/catalog/06_64099_ЭЛЛ_001/03.jpg","photos/catalog/06_64099_ЭЛЛ_001/04.jpg","photos/catalog/06_64099_ЭЛЛ_001/05.jpg"],"priceLabel":"8 500 ₽"},{"id":"story-64086","productId":"tg-64086","title":"Жемчуг в пастельной гамме","cover":"photos/catalog/07_64086_ЭЛЛ_001/01.jpg","photos":["photos/catalog/07_64086_ЭЛЛ_001/01.jpg","photos/catalog/07_64086_ЭЛЛ_001/02.jpg","photos/catalog/07_64086_ЭЛЛ_001/03.jpg","photos/catalog/07_64086_ЭЛЛ_001/04.jpg","photos/catalog/07_64086_ЭЛЛ_001/05.jpg"],"priceLabel":"8 500 ₽"},{"id":"story-64078","productId":"tg-64078","title":"Рубиновый жемчуг","cover":"photos/catalog/08_64078_ЭЛЛ_001/01.jpg","photos":["photos/catalog/08_64078_ЭЛЛ_001/01.jpg","photos/catalog/08_64078_ЭЛЛ_001/02.jpg","photos/catalog/08_64078_ЭЛЛ_001/03.jpg","photos/catalog/08_64078_ЭЛЛ_001/04.jpg","photos/catalog/08_64078_ЭЛЛ_001/05.jpg"],"priceLabel":"8 500 ₽"},{"id":"story-64070","productId":"tg-64070","title":"Графитовый жемчуг","cover":"photos/catalog/09_64070_ЭЛЛ_001/01.jpg","photos":["photos/catalog/09_64070_ЭЛЛ_001/01.jpg","photos/catalog/09_64070_ЭЛЛ_001/02.jpg","photos/catalog/09_64070_ЭЛЛ_001/03.jpg","photos/catalog/09_64070_ЭЛЛ_001/04.jpg","photos/catalog/09_64070_ЭЛЛ_001/05.jpg"],"priceLabel":"8 500 ₽"},{"id":"story-64007","productId":"tg-64007","title":"CARTIER PANTHÈRE В ПОЛНОЙ ОБСЫПКЕ ЛАБОРАТОРНЫМИ","cover":"photos/catalog/10_64007_CARTIER_PANTH_RE_В_ПОЛНОЙ_ОБ/01.jpg","photos":["photos/catalog/10_64007_CARTIER_PANTH_RE_В_ПОЛНОЙ_ОБ/01.jpg"],"priceLabel":"265 000 ₽"}]};
+  const RATES = {
+    RUB:{r:1,s:'₽',l:'RUB · ₽'},
+    BYN:{r:0.035,s:'Br',l:'BYN · Br'},
+    KZT:{r:5.2,s:'₸',l:'KZT · ₸'},
+    USD:{r:0.0108,s:'$',l:'USD · $'},
+    EUR:{r:0.0099,s:'€',l:'EUR · €'}
+  };
+  const CAT_LABELS = {all:'Все',sets:'Комплекты',watches:'Часы',necklaces:'Колье',earrings:'Серьги',bracelets:'Браслеты',other:'Другое'};
+  const NEWS_LABELS = {promo:'Акция',announcement:'Новость',lookbook:'Подборка',update:'Публикация'};
+  const DELIVERY = [
+    {id:'pickup',l:'Самовывоз · Садовод',h:'12 линия, пав. 85–87'},
+    {id:'courier',l:'Курьер по Москве',h:'В день подтверждения'},
+    {id:'cdek',l:'СДЭК по РФ и СНГ',h:'До двери или ПВЗ'},
+    {id:'post',l:'Почта России',h:'С трек-номером'},
+    {id:'wholesale',l:'Оптовый заказ',h:'Специальные условия'}
+  ];
+
+  const load = (k,f) => {try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}};
+  const save = (k,v) => {try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+  const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmtMoney = (rub, cur) => {
+    if(rub==null) return 'По запросу';
+    const m = RATES[cur]||RATES.RUB;
+    const v = cur==='RUB'||cur==='KZT'?Math.round(rub*m.r):Math.round(rub*m.r*10)/10;
+    return new Intl.NumberFormat('ru-RU',{maximumFractionDigits:cur==='RUB'||cur==='KZT'?0:1}).format(v)+' '+m.s;
+  };
+  const fmtDate = iso => {
+    const t = new Date(iso).getTime(); if(!isFinite(t)) return '';
+    return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short'}).format(new Date(t));
+  };
+  const isDark = () => document.documentElement.classList.contains('dark');
+
+  const state = {
+    tab:'catalog', cat:'all', modal:null, pdpId:null, pdpPhoto:0,
+    storyIdx:null, storySlide:0, newsFilter:'all', searchQ:'',
+    delivery:'pickup', name:'', contact:'', city:'', submitted:null,
+    toast:null,
+    cart:load('sl_html_cart',[]),
+    favs:load('sl_html_favs',[]),
+    seen:load('sl_html_seen',[]),
+    cur:load('sl_html_cur','RUB'),
+    orders:load('sl_html_orders',[])
+  };
+
+  let toastTimer=null, storyTimer=null;
+  function notify(txt){
+    state.toast=txt; render();
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>{state.toast=null;render();},2400);
+  }
+  function openTG(url){
+    try{
+      if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.openTelegramLink&&url.startsWith('https://t.me/')){
+        window.Telegram.WebApp.openTelegramLink(url);return;
+      }
+    }catch(e){}
+    const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';document.body.appendChild(a);a.click();a.remove();
+  }
+  function haptic(){try{window.Telegram?.WebApp?.HapticFeedback?.selectionChanged?.();}catch(e){}}
+  function syncTheme(){
+    const tg=window.Telegram?.WebApp?.colorScheme;
+    const pd=window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+    document.documentElement.classList.toggle('dark', tg?tg==='dark':Boolean(pd));
+    render();
+  }
+  window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', syncTheme);
+  window.Telegram?.WebApp?.onEvent?.('themeChanged', syncTheme);
+  try{window.Telegram?.WebApp?.ready?.();window.Telegram?.WebApp?.expand?.();}catch(e){}
+
+  function scheduleStory(){
+    clearTimeout(storyTimer);
+    if(state.storyIdx===null) return;
+    const st = DATA.stories[state.storyIdx];
+    if(!st) return;
+    storyTimer = setTimeout(()=>{
+      if(state.storySlide < st.photos.length-1){state.storySlide++;}
+      else if(state.storyIdx < DATA.stories.length-1){state.storyIdx++;state.storySlide=0;if(!state.seen.includes(DATA.stories[state.storyIdx].id)){state.seen.push(DATA.stories[state.storyIdx].id);save('sl_html_seen',state.seen);}}
+      else{state.storyIdx=null;}
+      render();
+    }, 5000);
+  }
+
+  function addCart(id){
+    const p=DATA.products.find(x=>x.id===id); if(!p) return;
+    const ex=state.cart.find(c=>c.id===id);
+    if(ex) ex.q++; else state.cart.unshift({id,q:1});
+    save('sl_html_cart',state.cart); haptic(); notify('Добавлено: '+p.title);
+  }
+  function toggleFav(id){
+    const i=state.favs.indexOf(id);
+    if(i>=0) state.favs.splice(i,1); else state.favs.unshift(id);
+    save('sl_html_favs',state.favs); haptic(); render();
+  }
+
+  function render(){
+    const cartCount = state.cart.reduce((s,x)=>s+x.q,0);
+    const cats = ['all', ...new Set(DATA.products.map(p=>p.category))];
+    const list = state.cat==='all'?DATA.products:DATA.products.filter(p=>p.category===state.cat);
+    const heroImg = isDark()?DATA.assets.heroDark:DATA.assets.heroLight;
+    const watchCount = DATA.products.filter(p=>p.category==='watches').length;
+
+    let html = `
+    <header><div class="container hdr-in">
+      <button class="brand" data-act="home">
+        <span class="av"><img src="${esc(DATA.assets.avatar)}" alt="Sobolevskaya" /></span>
+        <span class="font-serif brand-t">Sobolevskaya</span>
+      </button>
+      <div style="display:flex;gap:4px">
+        <button class="ico-btn" data-act="open-search" aria-label="Поиск">
+          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+        <button class="ico-btn" data-act="open-cart" aria-label="Корзина">
+          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>
+          ${cartCount>0?`<span class="badge tabnum">${cartCount}</span>`:''}
+        </button>
+      </div>
+    </div></header>
+
+    <main class="container">
+      <div class="stories no-sb">
+        ${DATA.stories.map((s,i)=>`
+          <button class="story-btn" data-act="story" data-idx="${i}">
+            <span class="story-ring ${state.seen.includes(s.id)?'seen':''}"><span class="story-inner"><img src="${esc(s.cover)}" alt="${esc(s.title)}" /></span></span>
+            <span class="story-lbl">${esc(s.title)}</span>
+          </button>`).join('')}
+      </div>
+
+      <section class="hero sheen">
+        <div class="hero-img-box">
+          <img src="${esc(heroImg)}" alt="Коллекция Sobolevskaya" />
+          <div class="hero-scrim"></div>
+          <div class="hero-m">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="av"><img src="${esc(DATA.assets.avatar)}" alt="" /></span>
+              <span class="kicker">@${esc(DATA.channel.username)} · ${esc(DATA.channel.subscribers)}</span>
+            </div>
+            <h1 class="font-serif hero-h">Живой каталог украшений и часов</h1>
+            <p class="hero-p">Реальные фото, точные размеры и актуальные цены из Telegram-канала.</p>
+            <div class="btn-row">
+              <button class="btn-pri" data-act="scroll-cat">В каталог ↓</button>
+              <button class="btn-ghost" data-act="open-news">Новости · ${DATA.news.length}</button>
+            </div>
+          </div>
+        </div>
+        <div class="hero-d">
+          <div style="display:flex;align-items:center;gap:12px">
+            <span class="av" style="width:46px;height:46px"><img src="${esc(DATA.assets.avatar)}" alt="" /></span>
+            <div>
+              <div style="font-size:14px;font-weight:600">${esc(DATA.channel.title)}</div>
+              <div style="font-size:12px;color:var(--muted)">@${esc(DATA.channel.username)} · ${esc(DATA.channel.subscribers)} подписчиков</div>
+            </div>
+          </div>
+          <div>
+            <h1 class="font-serif hero-h">Живой каталог украшений и часов</h1>
+            <p class="hero-p">В каталоге — ${DATA.products.length} актуальных позиций с ценами и реальными фотографиями. Акции и анонсы вынесены в отдельную папку новостей.</p>
+            <div class="btn-row" style="margin-top:26px">
+              <button class="btn-dark" data-act="scroll-cat">Открыть каталог ↓</button>
+              <button class="btn-out" data-act="open-news">Новости канала · ${DATA.news.length}</button>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);border-top:1px solid var(--border);padding-top:16px">
+            Реальные фото · Розничный и оптовый подбор · Садовод, 12 линия, 85–87
+          </div>
+        </div>
+      </section>
+
+      <section id="catalog-sec">
+        <div class="sec-hd">
+          <div>
+            <h2 class="font-serif sec-t">Каталог</h2>
+            <p class="sec-sub">${list.length} объявлений с ценами · @${esc(DATA.channel.username)}</p>
+          </div>
+        </div>
+        <div class="pills no-sb">
+          ${cats.map(c=>`<button class="pill ${state.cat===c?'active':''}" data-act="cat" data-cat="${c}">${esc(CAT_LABELS[c]||c)}</button>`).join('')}
+        </div>
+        <div class="grid">
+          ${list.map(p=>`
+            <article class="card" data-act="pdp" data-id="${p.id}">
+              <div class="card-img">
+                <img src="${esc(p.photos[0]||'')}" alt="${esc(p.title)}" />
+                <button class="fav-btn ${state.favs.includes(p.id)?'on':''}" data-act="fav" data-id="${p.id}" aria-label="Избранное">${state.favs.includes(p.id)?'♥':'♡'}</button>
+                ${p.photos.length>1?`<span class="ph-cnt tabnum">1/${p.photos.length}</span>`:''}
+              </div>
+              <div class="card-body">
+                <div>
+                  <div class="meta">${esc(p.brand)}${p.sku?' · '+esc(p.sku):''}</div>
+                  <h3 class="font-serif c-title">${esc(p.title)}</h3>
+                </div>
+                <div class="c-foot">
+                  <div>
+                    ${p.oldPrice?`<div class="old-p tabnum">${fmtMoney(p.oldPrice,state.cur)}</div>`:''}
+                    <div class="price tabnum">${fmtMoney(p.price,state.cur)}</div>
+                  </div>
+                  <button class="add-btn" data-act="add" data-id="${p.id}" aria-label="В корзину">+</button>
+                </div>
+              </div>
+            </article>`).join('')}
+        </div>
+      </section>
+
+      <button class="news-banner" data-act="open-news">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div>
+            <h2 class="font-serif" style="font-size:26px;font-weight:600">Новости канала</h2>
+            <p style="font-size:12px;color:var(--muted)">${DATA.news.length} публикаций · акции, анонсы и фотоподборки</p>
+          </div>
+          <span style="font-size:20px;color:var(--muted)">›</span>
+        </div>
+        <div class="news-strip no-sb">
+          ${DATA.news.slice(0,4).map(n=>`
+            <div class="news-mini">
+              <img src="${esc(n.photos[0]||DATA.assets.avatar)}" alt="" />
+              <div style="min-width:0">
+                <div style="font-size:10px;font-weight:600;color:var(--accent)">${esc(NEWS_LABELS[n.kind]||'Новость')}</div>
+                <div style="font-size:12px;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(n.title)}</div>
+              </div>
+            </div>`).join('')}
+        </div>
+      </button>
+
+      <section class="spot-grid">
+        <article class="spot sheen">
+          <div class="spot-img">
+            <img src="${esc(DATA.assets.horology)}" alt="Часы" />
+            <div class="spot-cap">
+              <div class="kicker">Часовой салон${watchCount?' · '+watchCount+' модели':''}</div>
+              <h2 class="font-serif" style="font-size:28px;font-weight:600;margin-top:4px">Премиальные часы в наличии</h2>
+            </div>
+          </div>
+          <div class="spot-body">
+            <p>Покрытие 18K Gold и сталь 904L, лабораторные бриллианты VVS и консультация специалиста.</p>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+              <button class="btn-dark" data-act="cat-watches">Показать часы</button>
+              <a href="https://t.me/${esc(DATA.channel.watchesHandle)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:var(--muted);text-decoration:underline">@${esc(DATA.channel.watchesHandle)}</a>
+            </div>
+          </div>
+        </article>
+        <article class="spot">
+          <div class="spot-img">
+            <img src="${esc(DATA.assets.showroom)}" alt="Павильон" />
+            <div class="spot-cap" style="display:flex;align-items:flex-end;gap:12px">
+              <span class="av" style="width:46px;height:46px;border-color:#f1d8a1"><img src="${esc(DATA.assets.avatar)}" alt="" /></span>
+              <div>
+                <div class="kicker">@${esc(DATA.channel.username)} · ${esc(DATA.channel.subscribers)}</div>
+                <h2 class="font-serif" style="font-size:26px;font-weight:600">Павильон в Москве</h2>
+              </div>
+            </div>
+          </div>
+          <div class="spot-body">
+            <p>${esc(DATA.channel.address)}. Ежедневно, живые видеообзоры по запросу, отправка по РФ и СНГ.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn-out" data-act="tg-order">Записаться на подбор</button>
+              <a href="${esc(DATA.channel.channelUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:var(--muted);align-self:center;text-decoration:underline">Открыть канал</a>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <footer>
+        <div class="font-serif" style="font-size:18px;letter-spacing:.06em;color:var(--text)">SOBOLEVSKAYA | PREMIUM VIBE</div>
+        <div style="margin-top:6px">${esc(DATA.channel.address)}</div>
+        <div style="margin-top:10px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <a href="${esc(DATA.channel.channelUrl)}" target="_blank" rel="noopener noreferrer">Telegram-канал</a> ·
+          <a href="https://t.me/${esc(DATA.channel.primaryOrderHandle)}" target="_blank" rel="noopener noreferrer">@${esc(DATA.channel.primaryOrderHandle)}</a> ·
+          <a href="https://t.me/${esc(DATA.channel.inquiryHandle)}" target="_blank" rel="noopener noreferrer">@${esc(DATA.channel.inquiryHandle)}</a>
+        </div>
+      </footer>
+    </main>
+
+    <nav class="bnav"><div class="bnav-in">
+      <button class="ntab ${!state.modal?'active':''}" data-act="close"><span>✦</span><span>Каталог</span></button>
+      <button class="ntab ${state.modal==='news'?'active':''}" data-act="open-news"><span>▤</span><span>Новости</span><span class="nbadge tabnum">${DATA.news.length}</span></button>
+      <button class="ntab ${state.modal==='favs'?'active':''}" data-act="open-favs"><span>♡</span><span>Избранное</span>${state.favs.length?`<span class="nbadge tabnum">${state.favs.length}</span>`:''}</button>
+      <button class="ntab ${state.modal==='cart'?'active':''}" data-act="open-cart"><span>⬡</span><span>Корзина</span>${cartCount?`<span class="nbadge tabnum">${cartCount}</span>`:''}</button>
+      <button class="ntab ${state.modal==='salon'?'active':''}" data-act="open-salon"><span>◈</span><span>Салон</span></button>
+    </div></nav>`;
+
+    // MODALS
+    if(state.modal==='pdp' && state.pdpId){
+      const p = DATA.products.find(x=>x.id===state.pdpId);
+      if(p){
+        const curPh = p.photos[state.pdpPhoto]||p.photos[0]||'';
+        const msg = encodeURIComponent('Здравствуйте! Интересует из @SobolevskayaLUXE:\n• '+p.title+' ('+p.brand+')'+(p.sku?'\n• Арт: '+p.sku:'')+'\n• Цена: '+fmtMoney(p.price,state.cur)+'\n• Пост: '+p.postUrl);
+        html += `<div class="backdrop" data-act="backdrop"><div class="sheet" onclick="event.stopPropagation()">
+          <div class="sheet-hd">
+            <div style="font-size:12px;color:var(--muted)">${esc(p.brand)}${p.sku?' · '+esc(p.sku):''}</div>
+            <button class="ico-btn" data-act="close">✕</button>
+          </div>
+          <div class="sheet-body"><div class="pdp-grid">
+            <div>
+              <div class="gal-main">
+                <img src="${esc(curPh)}" alt="${esc(p.title)}" />
+                ${p.photos.length>1?`<button class="gal-nav gal-l" data-act="gal-prev">‹</button><button class="gal-nav gal-r" data-act="gal-next">›</button>`:''}
+              </div>
+              ${p.photos.length>1?`<div class="thumbs no-sb">${p.photos.map((src,i)=>`<button class="thumb ${i===state.pdpPhoto?'active':''}" data-act="gal-set" data-i="${i}"><img src="${esc(src)}" alt="" /></button>`).join('')}</div>`:''}
+            </div>
+            <div>
+              <h2 class="font-serif" style="font-size:32px;line-height:1.08;font-weight:600">${esc(p.title)}</h2>
+              <p style="font-size:13px;color:var(--text-2);margin-top:4px">${esc(p.subtitle)}</p>
+              <div style="display:flex;align-items:baseline;gap:10px;padding:14px 0;margin:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+                <span class="tabnum" style="font-size:24px;font-weight:600">${fmtMoney(p.price,state.cur)}</span>
+                ${p.oldPrice?`<span class="old-p tabnum">${fmtMoney(p.oldPrice,state.cur)}</span>`:''}
+              </div>
+              <p style="font-size:14px;line-height:1.6;color:var(--text-2);white-space:pre-line">${esc(p.description)}</p>
+              ${p.measurements.length?`<div style="margin-top:14px">${p.measurements.map(m=>`<div class="spec-row"><span style="color:var(--muted)">${esc(m.label)}</span><span class="tabnum" style="font-weight:500">${esc(m.value)}</span></div>`).join('')}</div>`:''}
+              ${p.material?`<div class="spec-row"><span style="color:var(--muted)">Материал</span><span style="text-align:right;font-weight:500">${esc(p.material)}</span></div>`:''}
+              <div class="btn-row" style="margin-top:18px">
+                <button class="btn-dark" style="flex:1" data-act="add" data-id="${p.id}">В корзину · ${fmtMoney(p.price,state.cur)}</button>
+                <a class="btn-out" href="https://t.me/${esc(p.orderHandle)}?text=${msg}" target="_blank" rel="noopener noreferrer">Написать</a>
+              </div>
+              <div style="margin-top:12px;font-size:12px"><a href="${esc(p.postUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--muted);text-decoration:underline">Оригинал поста в Telegram</a></div>
+            </div>
+          </div></div>
+        </div></div>`;
+      }
+    }
+
+    if(state.modal==='news'){
+      const nf = state.newsFilter==='all'?DATA.news:DATA.news.filter(n=>n.kind===state.newsFilter);
+      html += `<div class="backdrop" data-act="backdrop"><div class="sheet narrow" onclick="event.stopPropagation()">
+        <div class="sheet-hd">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="av"><img src="${esc(DATA.assets.avatar)}" alt="" /></span>
+            <div><div class="font-serif" style="font-size:22px;font-weight:600;line-height:1">Новости канала</div><div style="font-size:11px;color:var(--muted);margin-top:3px">@${esc(DATA.channel.username)}</div></div>
+          </div>
+          <button class="ico-btn" data-act="close">✕</button>
+        </div>
+        <div class="sheet-body">
+          <div class="pills no-sb">
+            ${['all','promo','announcement','lookbook'].map(k=>`<button class="pill ${state.newsFilter===k?'active':''}" data-act="nfilter" data-k="${k}">${k==='all'?'Все':NEWS_LABELS[k]}</button>`).join('')}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            ${nf.map(n=>`<article style="background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden">
+              ${n.photos[0]?`<img src="${esc(n.photos[0])}" alt="" style="width:100%;aspect-ratio:4/3;object-fit:cover" />`:''}
+              <div style="padding:14px">
+                <div style="font-size:11px;color:var(--muted)"><b style="color:var(--accent)">${esc(NEWS_LABELS[n.kind]||'Новость')}</b> · ${fmtDate(n.date)}${n.views?' · '+esc(n.views)+' просм.':''}</div>
+                <h3 class="font-serif" style="font-size:22px;font-weight:600;margin-top:4px">${esc(n.title)}</h3>
+                ${n.priceHighlight?`<div class="tabnum" style="font-size:16px;font-weight:600;margin-top:6px">${esc(n.priceHighlight)}${n.oldPriceHighlight?` <span class="old-p">${esc(n.oldPriceHighlight)}</span>`:''}</div>`:''}
+                <p style="font-size:13px;line-height:1.55;color:var(--text-2);margin-top:6px;white-space:pre-line">${esc(n.body)}</p>
+                <div style="margin-top:12px"><a class="btn-dark" style="height:38px;padding:0 16px;font-size:12px" href="${esc(n.postUrl)}" target="_blank" rel="noopener noreferrer">Открыть в Telegram</a></div>
+              </div>
+            </article>`).join('')}
+          </div>
+        </div>
+      </div></div>`;
+    }
+
+    if(state.modal==='cart'){
+      const items = state.cart.map(c=>({q:c.q,p:DATA.products.find(x=>x.id===c.id)})).filter(x=>x.p);
+      const total = items.reduce((s,x)=>s+x.p.price*x.q,0);
+      const handle = items.length && items.every(x=>x.p.category==='watches') ? DATA.channel.watchesHandle : DATA.channel.primaryOrderHandle;
+      html += `<div class="backdrop" data-act="backdrop"><div class="sheet narrow" onclick="event.stopPropagation()">
+        <div class="sheet-hd">
+          <div><div class="font-serif" style="font-size:24px;font-weight:600">Корзина</div><div style="font-size:11px;color:var(--muted)">${cartCount} позиций</div></div>
+          <button class="ico-btn" data-act="close">✕</button>
+        </div>
+        <div class="sheet-body">
+          ${state.submitted?`
+            <div style="text-align:center;padding:28px 10px">
+              <div style="width:60px;height:60px;margin:0 auto;border-radius:999px;border:1px solid var(--border-a);background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:24px">✓</div>
+              <h3 class="font-serif" style="font-size:30px;margin-top:12px">Заказ ${esc(state.submitted.id)} сформирован</h3>
+              <p style="font-size:13px;color:var(--text-2);margin-top:6px">Итого: <b class="tabnum">${esc(state.submitted.total)}</b></p>
+              <div style="margin-top:18px;display:flex;flex-direction:column;gap:10px">
+                <a class="btn-dark" href="https://t.me/${esc(state.submitted.handle)}?text=${encodeURIComponent(state.submitted.text)}" target="_blank" rel="noopener noreferrer">Открыть чат @${esc(state.submitted.handle)}</a>
+                <button class="btn-out" data-act="copy-order">Скопировать текст заказа</button>
+              </div>
+            </div>
+          `:items.length===0?`<div style="text-align:center;padding:40px 10px;color:var(--muted)">Корзина пока пуста</div>`:
+            `${items.map(x=>`<div style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)">
+              <img src="${esc(x.p.photos[0]||'')}" alt="" style="width:66px;height:80px;border-radius:12px;object-fit:cover" />
+              <div style="flex:1;min-width:0">
+                <div style="font-size:11px;color:var(--muted)">${esc(x.p.brand)}${x.p.sku?' · '+esc(x.p.sku):''}</div>
+                <div class="font-serif" style="font-size:18px;font-weight:600">${esc(x.p.title)}</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+                  <div style="display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:999px;padding:2px 6px">
+                    <button data-act="qty" data-id="${x.p.id}" data-d="-1" style="width:24px;height:24px">−</button>
+                    <span class="tabnum" style="font-size:12px;font-weight:600">${x.q}</span>
+                    <button data-act="qty" data-id="${x.p.id}" data-d="1" style="width:24px;height:24px">+</button>
+                  </div>
+                  <div class="tabnum" style="font-size:14px;font-weight:600">${fmtMoney(x.p.price*x.q,state.cur)}</div>
+                </div>
+              </div>
+            </div>`).join('')}
+            <div style="margin-top:14px;display:grid;gap:8px">
+              <div class="pills no-sb" style="margin-bottom:4px">
+                ${DELIVERY.map(d=>`<button class="pill ${state.delivery===d.id?'active':''}" data-act="del" data-id="${d.id}">${esc(d.l)}</button>`).join('')}
+              </div>
+              <input class="input" id="f-name" value="${esc(state.name)}" placeholder="Ваше имя" />
+              <input class="input" id="f-contact" value="${esc(state.contact)}" placeholder="Телефон или @username" />
+              ${state.delivery!=='pickup'?`<input class="input" id="f-city" value="${esc(state.city)}" placeholder="Город и адрес доставки / ПВЗ" />`:''}
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 12px">
+              <span style="font-size:12px;color:var(--muted)">Менеджер @${esc(handle)}</span>
+              <span class="tabnum" style="font-size:20px;font-weight:600">${fmtMoney(total,state.cur)}</span>
+            </div>
+            <button class="btn-dark" style="width:100%" data-act="checkout" data-h="${esc(handle)}">Оформить в Telegram</button>`}
+        </div>
+      </div></div>`;
+    }
+
+    if(state.modal==='favs'){
+      const fp = DATA.products.filter(p=>state.favs.includes(p.id));
+      html += `<div class="backdrop" data-act="backdrop"><div class="sheet narrow" onclick="event.stopPropagation()">
+        <div class="sheet-hd"><div class="font-serif" style="font-size:24px;font-weight:600">Избранное</div><button class="ico-btn" data-act="close">✕</button></div>
+        <div class="sheet-body">
+          ${fp.length===0?'<div style="text-align:center;padding:40px 10px;color:var(--muted)">Вы пока ничего не сохранили</div>':
+            fp.map(p=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+              <img src="${esc(p.photos[0]||'')}" alt="" style="width:58px;height:70px;border-radius:12px;object-fit:cover;cursor:pointer" data-act="pdp" data-id="${p.id}" />
+              <div style="flex:1;min-width:0;cursor:pointer" data-act="pdp" data-id="${p.id}">
+                <div style="font-size:11px;color:var(--muted)">${esc(p.brand)}</div>
+                <div class="font-serif" style="font-size:18px;font-weight:600">${esc(p.title)}</div>
+                <div class="tabnum" style="font-size:13px">${fmtMoney(p.price,state.cur)}</div>
+              </div>
+              <button class="add-btn" data-act="add" data-id="${p.id}">+</button>
+              <button class="ico-btn" data-act="fav" data-id="${p.id}" style="color:var(--accent)">♥</button>
+            </div>`).join('')}
+        </div>
+      </div></div>`;
+    }
+
+    if(state.modal==='search'){
+      const q = state.searchQ.trim().toLowerCase();
+      const res = !q ? DATA.products : DATA.products.filter(p=>(p.title+' '+p.brand+' '+(p.sku||'')+' '+p.description).toLowerCase().includes(q));
+      html += `<div class="backdrop" data-act="backdrop"><div class="sheet narrow" onclick="event.stopPropagation()">
+        <div class="sheet-hd" style="gap:8px">
+          <input class="input" id="f-search" value="${esc(state.searchQ)}" placeholder="Поиск по названию, артикулу, жемчугу..." />
+          <button class="ico-btn" data-act="close">✕</button>
+        </div>
+        <div class="sheet-body">
+          ${res.length===0?'<div style="text-align:center;padding:30px;color:var(--muted)">Ничего не найдено</div>':
+            res.map(p=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer" data-act="pdp" data-id="${p.id}">
+              <img src="${esc(p.photos[0]||'')}" alt="" style="width:54px;height:66px;border-radius:10px;object-fit:cover" />
+              <div style="flex:1;min-width:0">
+                <div style="font-size:11px;color:var(--muted)">${esc(p.brand)}${p.sku?' · '+esc(p.sku):''}</div>
+                <div class="font-serif" style="font-size:17px;font-weight:600">${esc(p.title)}</div>
+                <div class="tabnum" style="font-size:13px;color:var(--text-2)">${fmtMoney(p.price,state.cur)}</div>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div></div>`;
+    }
+
+    if(state.modal==='salon'){
+      html += `<div class="backdrop" data-act="backdrop"><div class="sheet narrow" onclick="event.stopPropagation()">
+        <div class="sheet-hd">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="av"><img src="${esc(DATA.assets.avatar)}" alt="" /></span>
+            <div class="font-serif" style="font-size:24px;font-weight:600">Салон и консьерж</div>
+          </div>
+          <button class="ico-btn" data-act="close">✕</button>
+        </div>
+        <div class="sheet-body" style="display:flex;flex-direction:column;gap:18px">
+          <div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Валюта отображения</div>
+            <div class="pills no-sb">
+              ${Object.keys(RATES).map(k=>`<button class="pill ${state.cur===k?'active':''}" data-act="cur" data-c="${k}">${RATES[k].l}</button>`).join('')}
+            </div>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:18px;background:var(--surface);overflow:hidden">
+            <a style="display:flex;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);text-decoration:none" href="https://t.me/${esc(DATA.channel.primaryOrderHandle)}" target="_blank" rel="noopener noreferrer"><span><b>Приём заказов</b> · @${esc(DATA.channel.primaryOrderHandle)}</span><span>↗</span></a>
+            <a style="display:flex;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);text-decoration:none" href="https://t.me/${esc(DATA.channel.watchesHandle)}" target="_blank" rel="noopener noreferrer"><span><b>Часовой консьерж</b> · @${esc(DATA.channel.watchesHandle)}</span><span>↗</span></a>
+            <a style="display:flex;justify-content:space-between;padding:14px 16px;text-decoration:none" href="${esc(DATA.channel.channelUrl)}" target="_blank" rel="noopener noreferrer"><span><b>Telegram-канал</b> · @${esc(DATA.channel.username)}</span><span>↗</span></a>
+          </div>
+          <div style="font-size:13px;color:var(--text-2);background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px">
+            ${esc(DATA.channel.address)}
+          </div>
+        </div>
+      </div></div>`;
+    }
+
+    if(state.storyIdx!==null){
+      const st = DATA.stories[state.storyIdx];
+      if(st){
+        const ph = st.photos[state.storySlide]||st.cover;
+        html += `<div class="story-fs"><div class="story-card">
+          <div class="story-bars">${st.photos.map((_,i)=>`<div class="story-b ${i<state.storySlide?'done':i===state.storySlide?'run':'todo'}"><i></i></div>`).join('')}</div>
+          <button style="position:absolute;top:24px;right:12px;z-index:10;width:40px;height:40px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff" data-act="story-close">✕</button>
+          <img src="${esc(ph)}" alt="" />
+          <div style="position:absolute;inset:80px 0 110px;display:flex;z-index:4">
+            <button style="width:35%;height:100%" data-act="story-prev" aria-label="Назад"></button>
+            <button style="width:65%;height:100%" data-act="story-next" aria-label="Вперёд"></button>
+          </div>
+          <div style="position:absolute;left:0;right:0;bottom:0;padding:18px;background:linear-gradient(to top,rgba(0,0,0,.9),transparent);color:#fff;z-index:6;display:flex;align-items:flex-end;justify-content:space-between;gap:12px">
+            <div style="min-width:0">
+              <div class="font-serif" style="font-size:24px;font-weight:600">${esc(st.title)}</div>
+              <div class="tabnum" style="font-size:15px;color:#f1d8a1">${esc(st.priceLabel)}</div>
+            </div>
+            ${st.productId?`<button class="btn-pri" data-act="story-open" data-id="${esc(st.productId)}">Смотреть</button>`:''}
+          </div>
+        </div></div>`;
+      }
+    }
+
+    if(state.toast) html += `<div class="toast">${esc(state.toast)}</div>`;
+
+    document.getElementById('app').innerHTML = html;
+
+    const si = document.getElementById('f-search');
+    if(si){ si.oninput = e => { state.searchQ = e.target.value; render(); const el=document.getElementById('f-search'); el?.focus(); el?.setSelectionRange(el.value.length, el.value.length); }; }
+    const fn = document.getElementById('f-name'); if(fn) fn.oninput = e => state.name = e.target.value;
+    const fc = document.getElementById('f-contact'); if(fc) fc.oninput = e => state.contact = e.target.value;
+    const fy = document.getElementById('f-city'); if(fy) fy.oninput = e => state.city = e.target.value;
+
+    scheduleStory();
+  }
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-act]');
+    if(!btn) return;
+    const act = btn.getAttribute('data-act');
+    if(act==='home'){state.modal=null;state.cat='all';window.scrollTo({top:0,behavior:'smooth'});render();}
+    else if(act==='close'||act==='backdrop'){state.modal=null;state.submitted=null;render();}
+    else if(act==='open-news'){state.modal='news';render();}
+    else if(act==='open-cart'){state.modal='cart';state.submitted=null;render();}
+    else if(act==='open-favs'){state.modal='favs';render();}
+    else if(act==='open-search'){state.modal='search';render();}
+    else if(act==='open-salon'){state.modal='salon';render();}
+    else if(act==='scroll-cat'){document.getElementById('catalog-sec')?.scrollIntoView({behavior:'smooth'});}
+    else if(act==='cat'){state.cat=btn.getAttribute('data-cat');haptic();render();}
+    else if(act==='cat-watches'){state.cat='watches';document.getElementById('catalog-sec')?.scrollIntoView({behavior:'smooth'});render();}
+    else if(act==='tg-order'){openTG('https://t.me/'+DATA.channel.primaryOrderHandle);}
+    else if(act==='fav'){e.stopPropagation();toggleFav(btn.getAttribute('data-id'));}
+    else if(act==='add'){e.stopPropagation();addCart(btn.getAttribute('data-id'));}
+    else if(act==='pdp'){state.pdpId=btn.getAttribute('data-id');state.pdpPhoto=0;state.modal='pdp';render();}
+    else if(act==='gal-set'){state.pdpPhoto=Number(btn.getAttribute('data-i'));render();}
+    else if(act==='gal-prev'){const p=DATA.products.find(x=>x.id===state.pdpId);if(p){state.pdpPhoto=(state.pdpPhoto-1+p.photos.length)%p.photos.length;render();}}
+    else if(act==='gal-next'){const p=DATA.products.find(x=>x.id===state.pdpId);if(p){state.pdpPhoto=(state.pdpPhoto+1)%p.photos.length;render();}}
+    else if(act==='nfilter'){state.newsFilter=btn.getAttribute('data-k');render();}
+    else if(act==='cur'){state.cur=btn.getAttribute('data-c');save('sl_html_cur',state.cur);render();}
+    else if(act==='del'){state.delivery=btn.getAttribute('data-id');render();}
+    else if(act==='qty'){
+      const id=btn.getAttribute('data-id'), d=Number(btn.getAttribute('data-d'));
+      state.cart=state.cart.map(c=>c.id===id?{id:c.id,q:c.q+d}:c).filter(c=>c.q>0);
+      save('sl_html_cart',state.cart);render();
+    }
+    else if(act==='checkout'){
+      const handle=btn.getAttribute('data-h');
+      const items=state.cart.map(c=>({q:c.q,p:DATA.products.find(x=>x.id===c.id)})).filter(x=>x.p);
+      const total=items.reduce((s,x)=>s+x.p.price*x.q,0);
+      const dl=DELIVERY.find(d=>d.id===state.delivery)?.l||state.delivery;
+      const text=['Здравствуйте! Заказ из SOBOLEVSKAYA | PREMIUM VIBE:','',...items.map((x,i)=>(i+1)+'. '+x.p.title+(x.p.sku?' (арт. '+x.p.sku+')':'')+' — '+x.q+' шт. × '+fmtMoney(x.p.price,state.cur)),'','Итого: '+fmtMoney(total,state.cur),'Получение: '+dl,state.name?'Имя: '+state.name:'',state.contact?'Контакт: '+state.contact:'',state.city?'Адрес: '+state.city:''].filter(Boolean).join('\n');
+      const id='SL-'+String(Date.now()).slice(-5);
+      state.submitted={id,handle,text,total:fmtMoney(total,state.cur)};
+      openTG('https://t.me/'+handle+'?text='+encodeURIComponent(text));
+      render();
+    }
+    else if(act==='copy-order' && state.submitted){
+      navigator.clipboard?.writeText(state.submitted.text).then(()=>notify('Текст заказа скопирован')).catch(()=>notify('Не удалось скопировать'));
+    }
+    else if(act==='story'){
+      state.storyIdx=Number(btn.getAttribute('data-idx'));state.storySlide=0;
+      const st=DATA.stories[state.storyIdx];
+      if(st && !state.seen.includes(st.id)){state.seen.push(st.id);save('sl_html_seen',state.seen);}
+      render();
+    }
+    else if(act==='story-close'){state.storyIdx=null;render();}
+    else if(act==='story-prev'){
+      if(state.storySlide>0) state.storySlide--;
+      else if(state.storyIdx>0){state.storyIdx--;state.storySlide=0;}
+      render();
+    }
+    else if(act==='story-next'){
+      const st=DATA.stories[state.storyIdx];
+      if(st && state.storySlide<st.photos.length-1) state.storySlide++;
+      else if(state.storyIdx<DATA.stories.length-1){state.storyIdx++;state.storySlide=0;}
+      else state.storyIdx=null;
+      render();
+    }
+    else if(act==='story-open'){state.storyIdx=null;state.pdpId=btn.getAttribute('data-id');state.pdpPhoto=0;state.modal='pdp';render();}
+  });
+
+  render();
+  </script>
+</body>
+</html>
